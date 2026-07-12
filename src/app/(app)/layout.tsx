@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
 import { BottomNav } from "@/components/bottom-nav";
+import { OfflineSync } from "@/components/offline-sync";
 
 export default async function AppLayout({
   children,
@@ -16,6 +17,7 @@ export default async function AppLayout({
       <main className="flex flex-1 flex-col px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
         {children}
       </main>
+      <OfflineSync />
       <BottomNav />
     </div>
   );
