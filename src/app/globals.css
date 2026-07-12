@@ -72,6 +72,12 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  /* Income/expense series — CVD-validated pair (sky/orange) */
+  --chart-income: #0ea5e9;
+  --chart-expense: #f97316;
+  /* Semantic deltas: good = spending down / income up */
+  --delta-good: oklch(0.52 0.14 160);
+  --delta-bad: oklch(0.55 0.19 25);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -107,6 +113,11 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  /* Dark-surface steps of the same hues (validated separately) */
+  --chart-income: #0284c7;
+  --chart-expense: #ea580c;
+  --delta-good: oklch(0.72 0.14 160);
+  --delta-bad: oklch(0.68 0.17 25);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
