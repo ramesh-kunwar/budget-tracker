@@ -1,0 +1,37 @@
+export type Currency = "NPR" | "USD";
+
+const SYMBOLS: Record<Currency, string> = {
+  NPR: "रू",
+  USD: "$",
+};
+
+// NPR uses lakh/crore digit grouping, USD uses thousands.
+const GROUPING_LOCALE: Record<Currency, string> = {
+  NPR: "en-IN",
+  USD: "en-US",
+};
+
+/**
+ * All amounts are integers in minor units (paise/cents). Parsing and
+ * formatting are the only places a decimal representation exists —
+ * arithmetic never touches a float.
+ */
+export function parseAmountToMinor(input: string): number | null {
+  const trimmed = input.trim();
+  if (!/^\d{1,13}(\.\d{1,2})?$/.test(trimmed)) return null;
+  const [whole, fraction = ""] = trimmed.split(".");
+  const minor =
+    parseInt(whole, 10) * 100 + parseInt(fraction.padEnd(2, "0") || "0", 10);
+  if (!Number.isSafeInteger(minor) || minor <= 0) return null;
+  return minor;
+}
+
+export function formatMoney(amountMinor: number, currency: Currency): string {
+  const negative = amountMinor < 0;
+  const abs = Math.abs(amountMinor);
+  const major = Math.trunc(abs / 100);
+  const minor = abs % 100;
+  const grouped = major.toLocaleString(GROUPING_LOCALE[currency]);
+  const decimals = minor === 0 ? "" : `.${String(minor).padStart(2, "0")}`;
+  return `${negative ? "−" : ""}${SYMBOLS[currency]}${grouped}${decimals}`;
+}
