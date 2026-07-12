@@ -161,7 +161,17 @@ export async function getQuickAddSuggestions(
     addDays(today, -90),
     6,
   );
-  return rows.map(({ lastUsed: _lastUsed, ...rest }) => rest);
+  return rows.map((row) => ({
+    type: row.type,
+    amountMinor: row.amountMinor,
+    categoryId: row.categoryId,
+    categoryName: row.categoryName,
+    categoryColor: row.categoryColor,
+    categoryIcon: row.categoryIcon,
+    paymentMethod: row.paymentMethod,
+    note: row.note,
+    frequency: row.frequency,
+  }));
 }
 
 export async function getEntryDefaults(userId: string) {
