@@ -23,7 +23,11 @@ export function useCategories(options?: {
 
 function useInvalidateCategories() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["categories"] });
+  return () =>
+    queryClient.invalidateQueries({
+      queryKey: ["categories"],
+      refetchType: "all",
+    });
 }
 
 export function useCreateCategory() {

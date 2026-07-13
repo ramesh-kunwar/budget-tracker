@@ -48,9 +48,22 @@ function mapLists(
 function useInvalidateAfterWrite() {
   const queryClient = useQueryClient();
   return () => {
-    queryClient.invalidateQueries({ queryKey: ["transactions"] });
-    queryClient.invalidateQueries({ queryKey: ["analytics"] });
-    queryClient.invalidateQueries({ queryKey: ["categories"] });
+    // refetchType: "all" forces a refetch even for queries a just-mounted
+    // page's own fetch may have raced (e.g. navigating to "/" right after
+    // POSTing can fire the dashboard's GET before the write commits) —
+    // "active"-only refetching isn't reliably enough to correct that.
+    queryClient.invalidateQueries({
+      queryKey: ["transactions"],
+      refetchType: "all",
+    });
+    queryClient.invalidateQueries({
+      queryKey: ["analytics"],
+      refetchType: "all",
+    });
+    queryClient.invalidateQueries({
+      queryKey: ["categories"],
+      refetchType: "all",
+    });
   };
 }
 
@@ -97,7 +110,7 @@ export function useCreateTransaction() {
         (data) => mapLists(data, (t) => (t.id === optimistic.id ? null : t)),
       );
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   });
 }
 
@@ -130,7 +143,7 @@ export function useUpdateTransaction() {
       );
       queryClient.setQueryData(["transactions", "detail", id], optimistic);
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   });
 }
 
@@ -158,7 +171,7 @@ export function useDeleteTransaction() {
         (data) => mapLists(data, (t) => (t.id === id ? null : t)),
       );
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   });
 }
 
@@ -179,6 +192,6 @@ export function useRestoreTransaction() {
         throw error;
       }
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   });
 }
