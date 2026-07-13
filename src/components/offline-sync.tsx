@@ -33,7 +33,7 @@ export function OfflineSync() {
   if (online && pending.size === 0) return null;
 
   return (
-    <div className="bg-muted text-muted-foreground fixed top-2 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium shadow-sm">
+    <div className="bg-foreground text-background shadow-soft fixed top-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold">
       <CloudOff className="size-3.5" />
       {online
         ? `Syncing ${pending.size} pending…`

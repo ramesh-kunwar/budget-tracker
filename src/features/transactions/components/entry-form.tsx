@@ -122,7 +122,10 @@ export function EntryForm() {
   return (
     <div className="flex flex-col gap-6">
       {/* Income / expense toggle swaps the category set */}
-      <div className="bg-muted grid grid-cols-2 rounded-xl p-1" role="tablist">
+      <div
+        className="bg-muted grid grid-cols-2 gap-1 rounded-2xl p-1"
+        role="tablist"
+      >
         {(["expense", "income"] as const).map((t) => (
           <button
             key={t}
@@ -134,9 +137,9 @@ export function EntryForm() {
               haptic("light");
             }}
             className={cn(
-              "h-11 rounded-lg text-sm font-semibold capitalize transition-colors",
+              "h-11 rounded-xl text-sm font-semibold capitalize transition-all",
               type === t
-                ? "bg-background shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground active:opacity-70",
             )}
           >
@@ -146,35 +149,40 @@ export function EntryForm() {
       </div>
 
       {/* Big amount field: autofocused, numeric keypad */}
-      <div className="flex items-center justify-center gap-2 py-2">
-        <span className="text-muted-foreground text-3xl font-medium">
-          {currency === "NPR" ? "रू" : "$"}
+      <div className="flex flex-col items-center gap-1 py-4">
+        <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+          {type === "income" ? "Income" : "Expense"} amount
         </span>
-        <input
-          ref={amountRef}
-          autoFocus
-          type="text"
-          inputMode="decimal"
-          placeholder="0"
-          value={amountText}
-          onChange={(e) => {
-            if (/^\d*\.?\d{0,2}$/.test(e.target.value)) {
-              setAmountText(e.target.value);
-            }
-          }}
-          className="placeholder:text-muted-foreground/40 w-44 bg-transparent text-center text-5xl font-bold tracking-tight outline-none"
-          aria-label="Amount"
-        />
+        <div className="flex items-start justify-center gap-1.5">
+          <span className="text-muted-foreground mt-2 text-3xl font-semibold">
+            {currency === "NPR" ? "रू" : "$"}
+          </span>
+          <input
+            ref={amountRef}
+            autoFocus
+            type="text"
+            inputMode="decimal"
+            placeholder="0"
+            value={amountText}
+            onChange={(e) => {
+              if (/^\d*\.?\d{0,2}$/.test(e.target.value)) {
+                setAmountText(e.target.value);
+              }
+            }}
+            className="placeholder:text-muted-foreground/30 w-52 bg-transparent text-center text-6xl font-extrabold tracking-tight tabular-nums outline-none"
+            aria-label="Amount"
+          />
+        </div>
       </div>
 
       {/* Quick-add: most frequent recent transactions, one-tap prefill */}
       {suggestions.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [-webkit-overflow-scrolling:touch]">
           {suggestions.map((s, i) => (
             <button
               key={i}
               onClick={() => applySuggestion(s)}
-              className="bg-muted flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium active:scale-95"
+              className="bg-card flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-sm active:scale-95"
             >
               <CategoryIcon
                 icon={s.categoryIcon}
@@ -190,11 +198,11 @@ export function EntryForm() {
       )}
 
       {/* Category chips, ranked by 30-day frequency (server-ordered) */}
-      <div className="flex flex-col gap-2">
-        <span className="text-muted-foreground text-xs font-semibold uppercase">
+      <div className="flex flex-col gap-2.5">
+        <span className="text-muted-foreground px-1 text-xs font-semibold tracking-wide uppercase">
           Category
         </span>
-        <div className="flex gap-2 overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [-webkit-overflow-scrolling:touch]">
           {(categories ?? []).map((c) => (
             <button
               key={c.id}
@@ -204,10 +212,10 @@ export function EntryForm() {
               }}
               aria-pressed={categoryId === c.id}
               className={cn(
-                "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors active:scale-95",
+                "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all active:scale-95",
                 categoryId === c.id
-                  ? "border-transparent text-white"
-                  : "bg-background",
+                  ? "border-transparent text-white shadow-sm"
+                  : "bg-card",
               )}
               style={
                 categoryId === c.id ? { backgroundColor: c.color } : undefined
@@ -225,34 +233,39 @@ export function EntryForm() {
       </div>
 
       {/* Payment method: two-option toggle, defaults to last used */}
-      <div className="bg-muted grid grid-cols-2 rounded-xl p-1">
-        {(["cash", "bank"] as const).map((m) => (
-          <button
-            key={m}
-            aria-pressed={effectivePayment === m}
-            onClick={() => {
-              setPaymentMethod(m);
-              haptic("light");
-            }}
-            className={cn(
-              "h-11 rounded-lg text-sm font-semibold capitalize transition-colors",
-              effectivePayment === m
-                ? "bg-background shadow-sm"
-                : "text-muted-foreground active:opacity-70",
-            )}
-          >
-            {m}
-          </button>
-        ))}
+      <div className="flex flex-col gap-2.5">
+        <span className="text-muted-foreground px-1 text-xs font-semibold tracking-wide uppercase">
+          Paid with
+        </span>
+        <div className="bg-muted grid grid-cols-2 gap-1 rounded-2xl p-1">
+          {(["cash", "bank"] as const).map((m) => (
+            <button
+              key={m}
+              aria-pressed={effectivePayment === m}
+              onClick={() => {
+                setPaymentMethod(m);
+                haptic("light");
+              }}
+              className={cn(
+                "h-11 rounded-xl text-sm font-semibold capitalize transition-all",
+                effectivePayment === m
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground active:opacity-70",
+              )}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Date, time & note stay collapsed — never on the happy path */}
       <button
         onClick={() => setShowDetails((v) => !v)}
-        className="text-muted-foreground flex h-11 items-center justify-center gap-1 text-sm font-medium"
+        className="text-muted-foreground flex h-11 items-center justify-center gap-1 text-sm font-semibold active:opacity-70"
         aria-expanded={showDetails}
       >
-        Details
+        Add date, time or note
         <ChevronDown
           className={cn(
             "size-4 transition-transform",
@@ -298,11 +311,11 @@ export function EntryForm() {
 
       <Button
         size="lg"
-        className="h-14 text-lg font-semibold"
+        className="enabled:shadow-primary h-14 rounded-2xl text-base font-bold"
         onClick={save}
         disabled={!amountMinor || !categoryId}
       >
-        Save
+        Save {type}
       </Button>
     </div>
   );

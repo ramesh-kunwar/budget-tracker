@@ -21,13 +21,13 @@ export function UndoToast({
   }, [onExpire, durationMs]);
 
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-[70] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900">
+    <div className="bg-foreground text-background shadow-float fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] left-1/2 z-[70] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-medium">
       <span>{message}</span>
       <Button
         variant="ghost"
         size="sm"
         onClick={onUndo}
-        className="h-9 shrink-0 font-semibold text-amber-400 hover:text-amber-300 dark:text-amber-600"
+        className="h-9 shrink-0 font-bold text-amber-400 hover:bg-white/10 hover:text-amber-300"
       >
         Undo
       </Button>

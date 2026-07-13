@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon } from "@/components/category-icon";
+import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { UndoToast } from "@/components/ui/undo-toast";
 import { formatMoney, type Currency } from "@/lib/money";
@@ -100,7 +101,10 @@ export function TransactionList({ filters }: { filters: TransactionFilters }) {
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="bg-muted h-16 animate-pulse rounded-xl" />
+          <div
+            key={i}
+            className="bg-muted h-[4.25rem] animate-pulse rounded-2xl"
+          />
         ))}
       </div>
     );
@@ -108,30 +112,41 @@ export function TransactionList({ filters }: { filters: TransactionFilters }) {
 
   if (items.length === 0) {
     return (
-      <div className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center">
-        <CategoryIcon icon="receipt" className="size-8 opacity-40" />
-        <p className="text-sm">No transactions yet</p>
+      <div className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-3 py-20 text-center">
+        <span className="bg-muted flex size-16 items-center justify-center rounded-2xl">
+          <CategoryIcon icon="receipt" className="size-7 opacity-50" />
+        </span>
+        <p className="text-sm font-medium">No transactions found</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {groups.map((group) => (
-        <section key={group.day}>
-          <header className="text-muted-foreground flex items-baseline justify-between px-1 pb-1.5 text-xs font-semibold">
-            <span>{dayLabel(group.day)}</span>
-            <span className="tabular-nums">
+        <section key={group.day} className="flex flex-col gap-2">
+          <header className="flex items-baseline justify-between px-1.5 text-xs font-semibold">
+            <span className="text-muted-foreground tracking-wide uppercase">
+              {dayLabel(group.day)}
+            </span>
+            <span
+              className={cn(
+                "tabular-nums",
+                group.netMinor > 0 ? "text-success" : "text-muted-foreground",
+              )}
+            >
+              {group.netMinor > 0 ? "+" : ""}
               {formatMoney(group.netMinor, currency)}
             </span>
           </header>
-          <div className="flex flex-col gap-1.5">
-            {group.items.map((t) => (
+          <div className="bg-card shadow-card overflow-hidden rounded-2xl">
+            {group.items.map((t, i) => (
               <TransactionItem
                 key={t.id}
                 transaction={t}
                 currency={currency}
                 pending={pendingIds.has(t.id)}
+                isFirst={i === 0}
                 onDelete={setConfirming}
               />
             ))}
@@ -141,7 +156,7 @@ export function TransactionList({ filters }: { filters: TransactionFilters }) {
 
       <div ref={sentinelRef} className="h-8">
         {isFetchingNextPage && (
-          <div className="bg-muted h-16 animate-pulse rounded-xl" />
+          <div className="bg-muted h-[4.25rem] animate-pulse rounded-2xl" />
         )}
       </div>
 

@@ -17,7 +17,12 @@ function TransactionsScreen() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <h1 className="text-lg font-bold">History</h1>
+      <header className="flex flex-col gap-0.5 px-1">
+        <span className="text-muted-foreground text-[13px] font-medium">
+          All transactions
+        </span>
+        <h1 className="text-xl font-bold tracking-tight">History</h1>
+      </header>
       <FiltersBar filters={filters} />
       <TransactionList filters={filters} />
     </div>

@@ -9,8 +9,13 @@ export default async function EditTransactionPage({
 }) {
   const { id } = await params;
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-bold">Edit transaction</h1>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-0.5 px-1">
+        <span className="text-muted-foreground text-[13px] font-medium">
+          Edit entry
+        </span>
+        <h1 className="text-xl font-bold tracking-tight">Edit transaction</h1>
+      </header>
       <EditForm id={id} />
     </div>
   );

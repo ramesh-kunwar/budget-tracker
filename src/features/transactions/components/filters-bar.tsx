@@ -103,7 +103,7 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
                   : "desc",
             })
           }
-          className="bg-muted flex size-11 shrink-0 items-center justify-center rounded-lg text-xs font-semibold"
+          className="bg-card text-foreground flex size-11 shrink-0 items-center justify-center rounded-xl border text-xs font-semibold shadow-sm active:scale-95"
         >
           <ArrowDownUp className="size-4" />
         </button>
@@ -112,10 +112,10 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
           className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-lg",
+            "flex size-11 shrink-0 items-center justify-center rounded-xl border shadow-sm active:scale-95",
             expanded || hasAdvanced
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted",
+              ? "bg-primary text-primary-foreground border-transparent"
+              : "bg-card text-foreground",
           )}
         >
           <SlidersHorizontal className="size-4" />
@@ -123,7 +123,7 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
       </div>
 
       {/* Quick chips: type, payment, sort direction */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {(
           [
             { label: "All", value: undefined },
@@ -135,9 +135,10 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
             key={option.label}
             onClick={() => apply({ ...filters, type: option.value })}
             className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-xs font-medium",
-              filters.type === option.value &&
-                "bg-primary text-primary-foreground border-transparent",
+              "h-9 shrink-0 rounded-full border px-4 text-xs font-semibold transition-colors active:scale-95",
+              filters.type === option.value
+                ? "bg-primary text-primary-foreground border-transparent"
+                : "bg-card",
             )}
           >
             {option.label}
@@ -153,9 +154,10 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
               })
             }
             className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-xs font-medium capitalize",
-              filters.paymentMethod === m &&
-                "bg-primary text-primary-foreground border-transparent",
+              "h-9 shrink-0 rounded-full border px-4 text-xs font-semibold capitalize transition-colors active:scale-95",
+              filters.paymentMethod === m
+                ? "bg-primary text-primary-foreground border-transparent"
+                : "bg-card",
             )}
           >
             {m}
@@ -165,7 +167,7 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
           onClick={() =>
             apply({ ...filters, dir: filters.dir === "asc" ? "desc" : "asc" })
           }
-          className="h-9 shrink-0 rounded-full border px-3.5 text-xs font-medium"
+          className="bg-card h-9 shrink-0 rounded-full border px-4 text-xs font-semibold active:scale-95"
         >
           {(filters.sort ?? "date") === "date" ? "Date" : "Amount"}{" "}
           {(filters.dir ?? "desc") === "desc" ? "↓" : "↑"}
@@ -179,7 +181,7 @@ export function FiltersBar({ filters }: { filters: TransactionFilters }) {
               setSearch("");
               apply({});
             }}
-            className="text-muted-foreground flex h-9 shrink-0 items-center gap-1 rounded-full border border-dashed px-3.5 text-xs font-medium"
+            className="text-muted-foreground flex h-9 shrink-0 items-center gap-1 rounded-full border border-dashed px-4 text-xs font-semibold active:scale-95"
           >
             <X className="size-3" /> Clear
           </button>

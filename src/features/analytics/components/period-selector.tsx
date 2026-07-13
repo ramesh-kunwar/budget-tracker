@@ -14,7 +14,7 @@ export function PeriodSelector({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="bg-muted grid grid-cols-3 rounded-xl p-1">
+      <div className="bg-muted grid grid-cols-3 gap-1 rounded-2xl p-1">
         {(
           [
             { key: "week", label: "This Week" },
@@ -27,9 +27,9 @@ export function PeriodSelector({
             aria-pressed={value.period === option.key}
             onClick={() => onChange({ ...value, period: option.key })}
             className={cn(
-              "h-10 rounded-lg text-xs font-semibold transition-colors",
+              "h-10 rounded-xl text-xs font-semibold transition-all",
               value.period === option.key
-                ? "bg-background shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground",
             )}
           >

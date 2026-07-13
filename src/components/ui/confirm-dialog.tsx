@@ -28,13 +28,14 @@ export function ConfirmDialog({
     >
       <button
         aria-label="Cancel"
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onCancel}
       />
-      <div className="bg-background relative mx-auto mb-[env(safe-area-inset-bottom)] w-full max-w-md rounded-t-2xl p-6 pb-8 shadow-xl">
-        <h2 className="text-lg font-bold">{title}</h2>
+      <div className="bg-card shadow-float relative mx-auto mb-[env(safe-area-inset-bottom)] w-full max-w-md rounded-t-3xl p-6 pb-8">
+        <div className="bg-border mx-auto mb-4 h-1 w-10 rounded-full" />
+        <h2 className="text-lg font-bold tracking-tight">{title}</h2>
         {description && (
-          <p className="text-muted-foreground mt-1 text-sm">{description}</p>
+          <p className="text-muted-foreground mt-1.5 text-sm">{description}</p>
         )}
         <div className="mt-5 flex flex-col gap-2">
           <Button

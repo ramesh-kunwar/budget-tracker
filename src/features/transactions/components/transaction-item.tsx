@@ -18,11 +18,13 @@ export function TransactionItem({
   transaction,
   currency,
   pending,
+  isFirst = false,
   onDelete,
 }: {
   transaction: Transaction;
   currency: Currency;
   pending: boolean;
+  isFirst?: boolean;
   onDelete: (transaction: Transaction) => void;
 }) {
   const router = useRouter();
@@ -52,13 +54,15 @@ export function TransactionItem({
     setOffset(offset < -SWIPE_THRESHOLD ? -SWIPE_THRESHOLD : 0);
   }
 
-  const signed =
-    transaction.type === "expense"
-      ? -transaction.amountMinor
-      : transaction.amountMinor;
+  const isIncome = transaction.type === "income";
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div
+      className={cn(
+        "relative overflow-hidden",
+        !isFirst && "border-border/60 border-t",
+      )}
+    >
       {/* Revealed delete action */}
       <button
         aria-label="Delete transaction"
@@ -82,12 +86,12 @@ export function TransactionItem({
         }}
         style={{ transform: `translateX(${offset}px)` }}
         className={cn(
-          "bg-card relative flex min-h-16 w-full cursor-pointer touch-pan-y items-center gap-3 px-3 py-2.5 transition-transform select-none",
+          "bg-card active:bg-muted/40 relative flex min-h-[4.25rem] w-full cursor-pointer touch-pan-y items-center gap-3 px-3.5 py-3 transition-transform select-none",
         )}
       >
         <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-full"
-          style={{ backgroundColor: `${transaction.categoryColor}20` }}
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+          style={{ backgroundColor: `${transaction.categoryColor}1f` }}
         >
           <CategoryIcon
             icon={transaction.categoryIcon}
@@ -96,26 +100,27 @@ export function TransactionItem({
           />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-sm font-semibold">
             {transaction.note || transaction.categoryName}
           </p>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground flex items-center gap-1 truncate text-xs font-medium">
             {transaction.categoryName} ·{" "}
             {transaction.paymentMethod === "cash" ? "Cash" : "Bank"}
             {pending && (
-              <span className="ml-1 inline-flex items-center gap-0.5">
-                <CloudOff className="size-3" /> pending
+              <span className="text-primary-soft-foreground bg-primary-soft ml-1 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
+                <CloudOff className="size-2.5" /> pending
               </span>
             )}
           </p>
         </div>
         <span
           className={cn(
-            "text-sm font-semibold tabular-nums",
-            transaction.type === "income" ? "text-emerald-600" : "",
+            "shrink-0 text-sm font-bold tabular-nums",
+            isIncome ? "text-success" : "text-foreground",
           )}
         >
-          {formatMoney(signed, currency)}
+          {isIncome ? "+" : "−"}
+          {formatMoney(transaction.amountMinor, currency)}
         </span>
       </div>
     </div>

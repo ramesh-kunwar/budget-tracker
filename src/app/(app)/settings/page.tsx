@@ -17,8 +17,8 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4 border-b py-3 last:border-b-0">
-      <span className="text-sm font-medium">{label}</span>
+    <div className="border-border/60 flex min-h-14 items-center justify-between gap-4 border-b py-3 last:border-b-0">
+      <span className="text-sm font-semibold">{label}</span>
       {children}
     </div>
   );
@@ -34,16 +34,16 @@ function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="bg-muted flex rounded-lg p-0.5">
+    <div className="bg-muted flex gap-0.5 rounded-xl p-1">
       {options.map((option) => (
         <button
           key={String(option.value)}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-9 rounded-md px-3 text-xs font-semibold",
+            "h-9 rounded-lg px-3 text-xs font-semibold transition-all",
             value === option.value
-              ? "bg-background shadow-sm"
+              ? "bg-card text-foreground shadow-sm"
               : "text-muted-foreground",
           )}
         >
@@ -80,14 +80,19 @@ export default function SettingsPage() {
   }
 
   if (!settings) {
-    return <div className="bg-muted h-96 animate-pulse rounded-xl" />;
+    return <div className="bg-muted h-96 animate-pulse rounded-2xl" />;
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-lg font-bold">Settings</h1>
+      <header className="flex flex-col gap-0.5 px-1">
+        <span className="text-muted-foreground text-[13px] font-medium">
+          Preferences
+        </span>
+        <h1 className="text-xl font-bold tracking-tight">Settings</h1>
+      </header>
 
-      <section className="bg-card rounded-xl border px-4">
+      <section className="bg-card shadow-card rounded-2xl px-4">
         <Row label="Week starts on">
           <Segmented
             value={settings.weekStartsOn}
@@ -109,7 +114,7 @@ export default function SettingsPage() {
               update.mutate({ monthStartDay: Number(e.target.value) });
               haptic("light");
             }}
-            className="bg-muted h-11 rounded-lg px-3 text-sm font-medium"
+            className="bg-muted h-11 rounded-xl px-3 text-sm font-semibold"
             aria-label="Month start day"
           >
             {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
@@ -141,7 +146,7 @@ export default function SettingsPage() {
               update.mutate({ timezone: e.target.value });
               haptic("light");
             }}
-            className="bg-muted h-11 max-w-44 rounded-lg px-3 text-sm font-medium"
+            className="bg-muted h-11 max-w-44 rounded-xl px-3 text-sm font-semibold"
             aria-label="Timezone"
           >
             {timezones.map((tz) => (
@@ -153,20 +158,22 @@ export default function SettingsPage() {
         </Row>
       </section>
 
-      <a href="/api/transactions/export" download>
-        <Button variant="outline" size="lg" className="h-12 w-full">
-          <Download className="size-4" /> Export all transactions (CSV)
-        </Button>
-      </a>
+      <div className="flex flex-col gap-2">
+        <a href="/api/transactions/export" download>
+          <Button variant="outline" size="lg" className="h-12 w-full">
+            <Download className="size-4" /> Export all transactions (CSV)
+          </Button>
+        </a>
 
-      <Button
-        variant="ghost"
-        size="lg"
-        className="text-destructive h-12"
-        onClick={logout}
-      >
-        <LogOut className="size-4" /> Log out
-      </Button>
+        <Button
+          variant="ghost"
+          size="lg"
+          className="text-destructive h-12"
+          onClick={logout}
+        >
+          <LogOut className="size-4" /> Log out
+        </Button>
+      </div>
     </div>
   );
 }

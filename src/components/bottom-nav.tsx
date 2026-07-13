@@ -19,26 +19,13 @@ export function BottomNav() {
   const haptic = useHaptics();
 
   return (
-    <>
-      {/* FAB: thumb-reachable, floats above the nav on every screen. */}
-      <Link
-        href="/add"
-        aria-label="Add transaction"
-        onClick={() => haptic("light")}
-        className={cn(
-          "bg-primary text-primary-foreground fixed right-4 z-50 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform active:scale-90",
-          "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
-          pathname === "/add" && "hidden",
-        )}
-      >
-        <Plus className="size-7" />
-      </Link>
-
-      <nav
-        aria-label="Main"
-        className="bg-background/95 supports-[backdrop-filter]:bg-background/80 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur"
-      >
-        <div className="mx-auto grid h-16 max-w-md grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-x-0 bottom-0 z-40">
+      <div className="mx-auto flex w-full max-w-md items-end gap-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        {/* Floating pill nav — one thumb reaches every tab. */}
+        <nav
+          aria-label="Main"
+          className="border-border/60 bg-card/80 shadow-float flex flex-1 items-stretch justify-between rounded-2xl border p-1.5 backdrop-blur-xl"
+        >
           {TABS.map(({ href, label, icon: Icon }) => {
             const active =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -48,18 +35,38 @@ export function BottomNav() {
                 href={href}
                 onClick={() => haptic("light")}
                 aria-current={active ? "page" : undefined}
+                aria-label={label}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors active:opacity-70",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9.5px] font-semibold transition-colors active:scale-90",
+                  active
+                    ? "bg-primary-soft text-primary-soft-foreground"
+                    : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-5" />
-                {label}
+                <Icon
+                  className="size-[1.15rem]"
+                  strokeWidth={active ? 2.4 : 2}
+                  absoluteStrokeWidth
+                />
+                <span className="max-w-full truncate">{label}</span>
               </Link>
             );
           })}
-        </div>
-      </nav>
-    </>
+        </nav>
+
+        {/* FAB: indigo, glowing, thumb-reachable — the primary action. */}
+        <Link
+          href="/add"
+          aria-label="Add transaction"
+          onClick={() => haptic("light")}
+          className={cn(
+            "bg-primary text-primary-foreground shadow-primary flex size-14 shrink-0 items-center justify-center rounded-2xl transition-transform active:scale-90",
+            pathname === "/add" && "hidden",
+          )}
+        >
+          <Plus className="size-7" strokeWidth={2.5} />
+        </Link>
+      </div>
+    </div>
   );
 }

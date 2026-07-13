@@ -19,7 +19,9 @@ import { StatTile } from "@/features/analytics/components/stat-tile";
 import { TrendChart } from "@/features/analytics/components/trend-chart";
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("bg-muted animate-pulse rounded-xl", className)} />;
+  return (
+    <div className={cn("bg-muted animate-pulse rounded-2xl", className)} />
+  );
 }
 
 function AnalyticsScreen() {
@@ -58,7 +60,12 @@ function AnalyticsScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-lg font-bold">Analytics</h1>
+      <header className="flex flex-col gap-0.5 px-1">
+        <span className="text-muted-foreground text-[13px] font-medium">
+          Insights
+        </span>
+        <h1 className="text-xl font-bold tracking-tight">Analytics</h1>
+      </header>
       <PeriodSelector value={params} onChange={setParams} />
 
       {customIncomplete ? (
@@ -69,7 +76,7 @@ function AnalyticsScreen() {
         <>
           {/* Summary — every headline number carries its comparison */}
           {summary.data && enabled ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <StatTile
                 label="Income"
                 comparison={summary.data.income}
@@ -88,26 +95,26 @@ function AnalyticsScreen() {
                 kind="net"
                 currency={currency}
               />
-              <div className="bg-card flex flex-col gap-1 rounded-xl border p-3.5">
-                <span className="text-muted-foreground text-xs font-medium">
+              <div className="bg-card shadow-card flex flex-col gap-1.5 rounded-2xl p-4">
+                <span className="text-muted-foreground text-[13px] font-medium">
                   Avg daily spend
                 </span>
-                <span className="text-xl font-bold tabular-nums">
+                <span className="text-[1.4rem] leading-none font-bold tracking-tight tabular-nums">
                   {formatMoney(summary.data.avgDailySpendMinor, currency)}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-24" />
+                <Skeleton key={i} className="h-28" />
               ))}
             </div>
           )}
 
           {/* Trend */}
-          <section className="bg-card rounded-xl border p-4">
-            <h2 className="pb-3 text-sm font-semibold">Trend</h2>
+          <section className="bg-card shadow-card rounded-2xl p-5">
+            <h2 className="pb-3 text-[15px] font-bold tracking-tight">Trend</h2>
             {trend.data ? (
               <TrendChart data={trend.data} currency={currency} />
             ) : (
@@ -116,19 +123,21 @@ function AnalyticsScreen() {
           </section>
 
           {/* By category: donut + ranked list, filterable by type */}
-          <section className="bg-card flex flex-col gap-3 rounded-xl border p-4">
+          <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">By category</h2>
-              <div className="bg-muted grid grid-cols-2 rounded-lg p-0.5">
+              <h2 className="text-[15px] font-bold tracking-tight">
+                By category
+              </h2>
+              <div className="bg-muted grid grid-cols-2 gap-0.5 rounded-xl p-1">
                 {(["expense", "income"] as const).map((t) => (
                   <button
                     key={t}
                     aria-pressed={breakdownType === t}
                     onClick={() => setBreakdownType(t)}
                     className={cn(
-                      "h-8 rounded-md px-3 text-xs font-semibold capitalize",
+                      "h-8 rounded-lg px-3 text-xs font-semibold capitalize transition-all",
                       breakdownType === t
-                        ? "bg-background shadow-sm"
+                        ? "bg-card text-foreground shadow-sm"
                         : "text-muted-foreground",
                     )}
                   >
@@ -145,11 +154,11 @@ function AnalyticsScreen() {
                   {byCategory.data.items.map((item) => (
                     <li
                       key={item.categoryId}
-                      className="flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0"
+                      className="border-border/60 flex min-h-12 items-center gap-3 border-b py-2.5 last:border-b-0"
                     >
                       <span
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full"
-                        style={{ backgroundColor: `${item.color}20` }}
+                        className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+                        style={{ backgroundColor: `${item.color}1f` }}
                       >
                         <CategoryIcon
                           icon={item.icon}
@@ -158,16 +167,16 @@ function AnalyticsScreen() {
                         />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
+                        <p className="truncate text-sm font-semibold">
                           {item.name}
                         </p>
-                        <p className="text-muted-foreground text-xs">
+                        <p className="text-muted-foreground text-xs font-medium">
                           {item.pctOfTotal}% · {item.count} transaction
                           {item.count === 1 ? "" : "s"}
                         </p>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-sm font-semibold tabular-nums">
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span className="text-sm font-bold tabular-nums">
                           {formatMoney(item.totalMinor, currency)}
                         </span>
                         <ComparisonDelta

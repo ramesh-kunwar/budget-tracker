@@ -89,7 +89,10 @@ function EditFields({ transaction }: { transaction: Transaction }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="bg-muted grid grid-cols-2 rounded-xl p-1" role="tablist">
+      <div
+        className="bg-muted grid grid-cols-2 gap-1 rounded-2xl p-1"
+        role="tablist"
+      >
         {(["expense", "income"] as const).map((t) => (
           <button
             key={t}
@@ -101,8 +104,10 @@ function EditFields({ transaction }: { transaction: Transaction }) {
               else setCategoryId(transaction.categoryId);
             }}
             className={cn(
-              "h-11 rounded-lg text-sm font-semibold capitalize",
-              type === t ? "bg-background shadow-sm" : "text-muted-foreground",
+              "h-11 rounded-xl text-sm font-semibold capitalize transition-all",
+              type === t
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground",
             )}
           >
             {t}
@@ -110,8 +115,8 @@ function EditFields({ transaction }: { transaction: Transaction }) {
         ))}
       </div>
 
-      <div className="flex items-center justify-center gap-2">
-        <span className="text-muted-foreground text-2xl font-medium">
+      <div className="flex items-start justify-center gap-1.5 py-2">
+        <span className="text-muted-foreground mt-2 text-2xl font-semibold">
           {currency === "NPR" ? "रू" : "$"}
         </span>
         <input
@@ -122,22 +127,22 @@ function EditFields({ transaction }: { transaction: Transaction }) {
             if (/^\d*\.?\d{0,2}$/.test(e.target.value))
               setAmountText(e.target.value);
           }}
-          className="w-40 bg-transparent text-center text-4xl font-bold outline-none"
+          className="w-48 bg-transparent text-center text-5xl font-extrabold tracking-tight tabular-nums outline-none"
           aria-label="Amount"
         />
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {(categories ?? []).map((c) => (
           <button
             key={c.id}
             onClick={() => setCategoryId(c.id)}
             aria-pressed={categoryId === c.id}
             className={cn(
-              "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium",
+              "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all active:scale-95",
               categoryId === c.id
-                ? "border-transparent text-white"
-                : "bg-background",
+                ? "border-transparent text-white shadow-sm"
+                : "bg-card",
             )}
             style={
               categoryId === c.id ? { backgroundColor: c.color } : undefined
@@ -153,16 +158,16 @@ function EditFields({ transaction }: { transaction: Transaction }) {
         ))}
       </div>
 
-      <div className="bg-muted grid grid-cols-2 rounded-xl p-1">
+      <div className="bg-muted grid grid-cols-2 gap-1 rounded-2xl p-1">
         {(["cash", "bank"] as const).map((m) => (
           <button
             key={m}
             aria-pressed={paymentMethod === m}
             onClick={() => setPaymentMethod(m)}
             className={cn(
-              "h-11 rounded-lg text-sm font-semibold capitalize",
+              "h-11 rounded-xl text-sm font-semibold capitalize transition-all",
               paymentMethod === m
-                ? "bg-background shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground",
             )}
           >
@@ -195,11 +200,11 @@ function EditFields({ transaction }: { transaction: Transaction }) {
 
       <Button
         size="lg"
-        className="h-13 text-base font-semibold"
+        className="enabled:shadow-primary h-13 rounded-2xl text-base font-bold"
         onClick={save}
         disabled={!amountMinor || !categoryId}
       >
-        Save
+        Save changes
       </Button>
       <Button
         variant="ghost"
@@ -225,7 +230,7 @@ export function EditForm({ id }: { id: string }) {
   const { data: transaction, isPending } = useTransaction(id);
 
   if (isPending) {
-    return <div className="bg-muted h-96 animate-pulse rounded-xl" />;
+    return <div className="bg-muted h-96 animate-pulse rounded-2xl" />;
   }
   if (!transaction) {
     return (

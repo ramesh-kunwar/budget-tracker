@@ -13,8 +13,8 @@ export default async function AppLayout({
   if (!session) redirect("/login");
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <main className="flex flex-1 flex-col px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+    <div className="bg-background mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <main className="flex flex-1 flex-col px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {children}
       </main>
       <OfflineSync />

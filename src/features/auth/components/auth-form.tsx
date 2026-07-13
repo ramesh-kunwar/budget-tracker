@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn, signUp } from "@/features/auth/auth-client";
@@ -45,18 +46,23 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {mode === "login" ? "Welcome back" : "Create account"}
-        </h1>
-        <p className="text-muted-foreground">
-          {mode === "login"
-            ? "Log in to keep tracking your money."
-            : "Start tracking your money in seconds."}
-        </p>
+      <div className="flex flex-col items-center gap-5 text-center">
+        <span className="hero-gradient shadow-primary flex size-16 items-center justify-center rounded-2xl text-white">
+          <Wallet className="size-8" strokeWidth={2.25} />
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {mode === "login" ? "Welcome back" : "Create account"}
+          </h1>
+          <p className="text-muted-foreground text-[15px]">
+            {mode === "login"
+              ? "Log in to keep tracking your money."
+              : "Start tracking your money in seconds."}
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         {mode === "signup" && (
           <Input
             type="text"
@@ -94,7 +100,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <Button
           type="submit"
           size="lg"
-          className="h-12 text-base"
+          className="enabled:shadow-primary mt-1 h-13 text-base"
           disabled={submitting || !email || !password}
         >
           {submitting
@@ -109,20 +115,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "login" ? (
           <>
             No account?{" "}
-            <Link
-              href="/signup"
-              className="text-foreground font-medium underline"
-            >
+            <Link href="/signup" className="text-primary font-semibold">
               Sign up
             </Link>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <Link
-              href="/login"
-              className="text-foreground font-medium underline"
-            >
+            <Link href="/login" className="text-primary font-semibold">
               Log in
             </Link>
           </>

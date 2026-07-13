@@ -43,24 +43,35 @@ export default function CategoriesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold">Categories</h1>
+      <div className="flex items-end justify-between">
+        <header className="flex flex-col gap-0.5 px-1">
+          <span className="text-muted-foreground text-[13px] font-medium">
+            Organise your spending
+          </span>
+          <h1 className="text-xl font-bold tracking-tight">Categories</h1>
+        </header>
         {editing === null && (
-          <Button size="sm" className="h-10" onClick={() => setEditing("new")}>
+          <Button
+            size="sm"
+            className="enabled:shadow-primary h-10 px-4"
+            onClick={() => setEditing("new")}
+          >
             <Plus className="size-4" /> New
           </Button>
         )}
       </div>
 
-      <div className="bg-muted grid grid-cols-2 rounded-xl p-1">
+      <div className="bg-muted grid grid-cols-2 gap-1 rounded-2xl p-1">
         {(["expense", "income"] as const).map((t) => (
           <button
             key={t}
             aria-pressed={tab === t}
             onClick={() => setTab(t)}
             className={cn(
-              "h-10 rounded-lg text-xs font-semibold capitalize",
-              tab === t ? "bg-background shadow-sm" : "text-muted-foreground",
+              "h-10 rounded-xl text-xs font-semibold capitalize transition-all",
+              tab === t
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground",
             )}
           >
             {t}
@@ -79,20 +90,23 @@ export default function CategoriesPage() {
       {isPending ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-muted h-16 animate-pulse rounded-xl" />
+            <div key={i} className="bg-muted h-16 animate-pulse rounded-2xl" />
           ))}
         </div>
       ) : (
         <>
-          <ul className="flex flex-col gap-1.5">
-            {active.map((c) => (
+          <ul className="bg-card shadow-card flex flex-col overflow-hidden rounded-2xl">
+            {active.map((c, i) => (
               <li
                 key={c.id}
-                className="bg-card flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2"
+                className={cn(
+                  "flex min-h-16 items-center gap-3 px-3.5 py-2.5",
+                  i > 0 && "border-border/60 border-t",
+                )}
               >
                 <span
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full"
-                  style={{ backgroundColor: `${c.color}20` }}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: `${c.color}1f` }}
                 >
                   <CategoryIcon
                     icon={c.icon}
@@ -101,8 +115,8 @@ export default function CategoriesPage() {
                   />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{c.name}</p>
-                  <p className="text-muted-foreground text-xs">
+                  <p className="truncate text-sm font-semibold">{c.name}</p>
+                  <p className="text-muted-foreground text-xs font-medium">
                     {c.usageCount} use{c.usageCount === 1 ? "" : "s"} ·{" "}
                     {formatMoney(c.periodTotalMinor, currency)} this month
                   </p>
@@ -110,14 +124,14 @@ export default function CategoriesPage() {
                 <button
                   aria-label={`Edit ${c.name}`}
                   onClick={() => setEditing(c)}
-                  className="text-muted-foreground flex size-11 items-center justify-center"
+                  className="text-muted-foreground hover:text-foreground flex size-10 items-center justify-center rounded-xl active:scale-90"
                 >
                   <Pencil className="size-4" />
                 </button>
                 <button
                   aria-label={`Archive ${c.name}`}
                   onClick={() => setArchiving(c)}
-                  className="text-muted-foreground flex size-11 items-center justify-center"
+                  className="text-muted-foreground hover:text-foreground flex size-10 items-center justify-center rounded-xl active:scale-90"
                 >
                   <Archive className="size-4" />
                 </button>
@@ -126,35 +140,40 @@ export default function CategoriesPage() {
           </ul>
 
           {archived.length > 0 && (
-            <section className="flex flex-col gap-1.5">
-              <h2 className="text-muted-foreground px-1 text-xs font-semibold uppercase">
+            <section className="flex flex-col gap-2">
+              <h2 className="text-muted-foreground px-1.5 text-xs font-semibold tracking-wide uppercase">
                 Archived
               </h2>
-              {archived.map((c) => (
-                <li
-                  key={c.id}
-                  className="bg-card/50 flex min-h-14 list-none items-center gap-3 rounded-xl border border-dashed px-3 py-2 opacity-70"
-                >
-                  <CategoryIcon
-                    icon={c.icon}
-                    className="size-5 shrink-0"
-                    style={{ color: c.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {c.name}
-                  </span>
-                  <button
-                    aria-label={`Restore ${c.name}`}
-                    onClick={() => {
-                      update.mutate({ id: c.id, input: { archived: false } });
-                      haptic("success");
-                    }}
-                    className="text-muted-foreground flex size-11 items-center justify-center"
+              <ul className="bg-card/50 flex flex-col overflow-hidden rounded-2xl border border-dashed">
+                {archived.map((c, i) => (
+                  <li
+                    key={c.id}
+                    className={cn(
+                      "flex min-h-14 items-center gap-3 px-3.5 py-2 opacity-70",
+                      i > 0 && "border-border/60 border-t border-dashed",
+                    )}
                   >
-                    <ArchiveRestore className="size-4" />
-                  </button>
-                </li>
-              ))}
+                    <CategoryIcon
+                      icon={c.icon}
+                      className="size-5 shrink-0"
+                      style={{ color: c.color }}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {c.name}
+                    </span>
+                    <button
+                      aria-label={`Restore ${c.name}`}
+                      onClick={() => {
+                        update.mutate({ id: c.id, input: { archived: false } });
+                        haptic("success");
+                      }}
+                      className="text-muted-foreground hover:text-foreground flex size-10 items-center justify-center rounded-xl active:scale-90"
+                    >
+                      <ArchiveRestore className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </>
