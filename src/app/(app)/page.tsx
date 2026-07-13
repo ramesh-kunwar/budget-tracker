@@ -57,24 +57,19 @@ export default function DashboardPage() {
         </span>
       </header>
 
-      {/* Today's spend — the number the user opens the app for */}
+      {/* Remaining balance — all-time income minus expense, the number
+          the user opens the app for ("how much do I have left"). */}
       {data ? (
         <section className="hero-gradient shadow-primary relative overflow-hidden rounded-3xl px-6 py-7 text-white">
           <div className="pointer-events-none absolute -top-10 -right-8 size-44 rounded-full bg-white/15 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-14 -left-10 size-40 rounded-full bg-black/10 blur-2xl" />
           <div className="relative flex flex-col gap-1.5">
             <span className="text-sm font-medium text-white/75">
-              Spent today
+              Remaining balance
             </span>
             <span className="text-[2.9rem] leading-none font-extrabold tracking-tight tabular-nums">
-              {formatMoney(data.today.expense.currentMinor, currency)}
+              {formatMoney(data.balanceMinor, currency)}
             </span>
-            {data.today.income.currentMinor > 0 && (
-              <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-                +{formatMoney(data.today.income.currentMinor, currency)}{" "}
-                received today
-              </span>
-            )}
           </div>
         </section>
       ) : (

@@ -8,6 +8,24 @@ import { db } from "@/server/db";
  * round trips, never aggregation in JS.
  */
 
+/**
+ * All-time running balance: total income minus total expense, unbounded
+ * by any period. One SUM over the (user_id, type) index — deleted rows
+ * excluded, same convention as every other aggregate in the app.
+ */
+export async function fetchBalance(userId: string): Promise<number> {
+  const result = await db.execute<{ balance: string }>(sql`
+    SELECT
+      coalesce(sum(amount_minor) FILTER (WHERE type = 'income'), 0)::bigint
+      - coalesce(sum(amount_minor) FILTER (WHERE type = 'expense'), 0)::bigint
+      AS balance
+    FROM transactions
+    WHERE user_id = ${userId}
+      AND deleted_at IS NULL
+  `);
+  return Number(result.rows[0].balance);
+}
+
 export interface SummaryTotals {
   currentIncome: number;
   currentExpense: number;

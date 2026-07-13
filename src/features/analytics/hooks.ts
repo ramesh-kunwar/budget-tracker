@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  fetchBalance,
   fetchByCategory,
   fetchDashboard,
   fetchSummary,
@@ -36,5 +37,12 @@ export function useDashboard() {
   return useQuery({
     queryKey: ["analytics", "dashboard"],
     queryFn: fetchDashboard,
+  });
+}
+
+export function useBalance() {
+  return useQuery({
+    queryKey: ["analytics", "balance"],
+    queryFn: fetchBalance,
   });
 }

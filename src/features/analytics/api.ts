@@ -43,7 +43,12 @@ export interface Trend {
   points: Array<{ start: string; incomeMinor: number; expenseMinor: number }>;
 }
 
+export interface Balance {
+  balanceMinor: number;
+}
+
 export interface Dashboard {
+  balanceMinor: number;
   today: Summary;
   week: Summary;
   month: Summary;
@@ -81,4 +86,8 @@ export function fetchTrend(params: PeriodParams): Promise<Trend> {
 
 export function fetchDashboard(): Promise<Dashboard> {
   return apiFetch("/api/analytics/dashboard");
+}
+
+export function fetchBalance(): Promise<Balance> {
+  return apiFetch("/api/analytics/balance");
 }

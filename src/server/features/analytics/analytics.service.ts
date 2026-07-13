@@ -192,7 +192,18 @@ export async function getTrend(
   return { period, bucket, points };
 }
 
+export interface BalanceDTO {
+  balanceMinor: number;
+}
+
+/** All-time running balance — income minus expense, unscoped by period. */
+export async function getBalance(userId: string): Promise<BalanceDTO> {
+  const balanceMinor = await repo.fetchBalance(userId);
+  return { balanceMinor };
+}
+
 export interface DashboardDTO {
+  balanceMinor: number;
   today: SummaryDTO;
   week: SummaryDTO;
   month: SummaryDTO;
@@ -206,14 +217,17 @@ export async function getDashboard(userId: string): Promise<DashboardDTO> {
   const period = dayPeriod(today);
   const previous = previousPeriod(period);
 
-  const [todayTotals, week, month, monthByCategory] = await Promise.all([
-    repo.fetchSummary(userId, previous.start, period.start, period.end),
-    getSummary(userId, { period: "week" }),
-    getSummary(userId, { period: "month" }),
-    getByCategory(userId, { period: "month", type: "expense" }),
-  ]);
+  const [balance, todayTotals, week, month, monthByCategory] =
+    await Promise.all([
+      repo.fetchBalance(userId),
+      repo.fetchSummary(userId, previous.start, period.start, period.end),
+      getSummary(userId, { period: "week" }),
+      getSummary(userId, { period: "month" }),
+      getByCategory(userId, { period: "month", type: "expense" }),
+    ]);
 
   return {
+    balanceMinor: balance,
     today: {
       period,
       previousPeriod: previous,
