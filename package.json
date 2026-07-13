@@ -48,7 +48,8 @@
     "prettier": "^3.9.4",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^54.20.1"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
