@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { CategoryIcon } from "@/components/category-icon";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/lib/haptics";
-import { parseAmountToMinor, formatMoney } from "@/lib/money";
+import { currencySymbol, parseAmountToMinor, formatMoney } from "@/lib/money";
 import { useCurrency } from "@/features/settings/hooks";
 import { useCategories } from "@/features/categories/hooks";
 import { useQuickAddSuggestions } from "@/features/transactions/hooks/use-transactions";
@@ -155,7 +155,7 @@ export function EntryForm() {
         </span>
         <div className="flex items-start justify-center gap-1.5">
           <span className="text-muted-foreground mt-2 text-3xl font-semibold">
-            {currency === "NPR" ? "रू" : "$"}
+            {currencySymbol(currency)}
           </span>
           <input
             ref={amountRef}

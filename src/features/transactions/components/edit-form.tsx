@@ -8,7 +8,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/lib/haptics";
-import { parseAmountToMinor } from "@/lib/money";
+import { currencySymbol, parseAmountToMinor } from "@/lib/money";
 import { useCurrency } from "@/features/settings/hooks";
 import { useCategories } from "@/features/categories/hooks";
 import { useTransaction } from "../hooks/use-transactions";
@@ -117,7 +117,7 @@ function EditFields({ transaction }: { transaction: Transaction }) {
 
       <div className="flex items-start justify-center gap-1.5 py-2">
         <span className="text-muted-foreground mt-2 text-2xl font-semibold">
-          {currency === "NPR" ? "रू" : "$"}
+          {currencySymbol(currency)}
         </span>
         <input
           type="text"

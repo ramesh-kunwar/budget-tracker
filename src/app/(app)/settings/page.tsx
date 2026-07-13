@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useHaptics } from "@/lib/haptics";
 import { signOut } from "@/features/auth/auth-client";
 import { useSettings, useUpdateSettings } from "@/features/settings/hooks";
+import { currencySymbol } from "@/lib/money";
 
 function Row({
   label,
@@ -129,8 +130,8 @@ export default function SettingsPage() {
           <Segmented
             value={settings.currency}
             options={[
-              { label: "रू NPR", value: "NPR" as const },
-              { label: "$ USD", value: "USD" as const },
+              { label: `${currencySymbol("NPR")} NPR`, value: "NPR" as const },
+              { label: `${currencySymbol("USD")} USD`, value: "USD" as const },
             ]}
             onChange={(currency) => {
               update.mutate({ currency });
