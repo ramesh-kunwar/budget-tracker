@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { Download, LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useHaptics } from "@/lib/haptics";
 import { signOut } from "@/features/auth/auth-client";
 import { useSettings, useUpdateSettings } from "@/features/settings/hooks";
+import { GoogleSyncCard } from "@/features/google-sync/components/google-sync-card";
 import { currencySymbol } from "@/lib/money";
 
 function Row({
@@ -158,6 +160,12 @@ export default function SettingsPage() {
           </select>
         </Row>
       </section>
+
+      {/* useSearchParams (for the OAuth `?google=` flag) needs a Suspense
+          boundary in this Next version. */}
+      <Suspense fallback={null}>
+        <GoogleSyncCard />
+      </Suspense>
 
       <div className="flex flex-col gap-2">
         <a href="/api/transactions/export" download>
