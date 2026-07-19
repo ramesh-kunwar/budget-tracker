@@ -273,6 +273,23 @@ export async function listAllForExport(userId: string) {
     .orderBy(transactions.occurredOn, transactions.occurredAt);
 }
 
+/**
+ * Single transaction with its category joined, ignoring soft-delete state.
+ * Used by Google Sheets sync, which needs to read a row even right after it
+ * was soft-deleted.
+ */
+export async function findAnyForSync(
+  userId: string,
+  id: string,
+): Promise<TransactionRow | null> {
+  const [row] = await db
+    .select(withCategory)
+    .from(transactions)
+    .innerJoin(categories, eq(categories.id, transactions.categoryId))
+    .where(and(eq(transactions.userId, userId), eq(transactions.id, id)));
+  return row ?? null;
+}
+
 /** Payment method of the user's most recent transaction (entry default). */
 export async function findLastPaymentMethod(
   userId: string,
