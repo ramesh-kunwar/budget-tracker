@@ -18,12 +18,14 @@ import * as repo from "./google.repository";
 import type { ConnectionRow } from "./google.repository";
 import { ConnectionRevokedError, getValidAccessToken } from "./google.tokens";
 
-/** Amount as a plain major.minor decimal string (integer math only). */
-function formatAmount(amountMinor: number): string {
-  return `${Math.trunc(amountMinor / 100)}.${String(amountMinor % 100).padStart(
-    2,
-    "0",
-  )}`;
+/**
+ * Amount as a real number in major units (e.g. 1200.5), so the sheet stores it
+ * numerically — the currency number-format, SUMIF, and the Summary tab's QUERY
+ * all depend on this being a number, not a text string. Division by 100 is the
+ * only float op and is exact for the 2-decimal values we store.
+ */
+function formatAmount(amountMinor: number): number {
+  return amountMinor / 100;
 }
 
 /** Cell values for one transaction — column A is always the stable id. */

@@ -8,24 +8,18 @@
  * right row via the DB-side row map.
  */
 
+import { applyInitialDesign } from "./google.format";
+import {
+  HEADER_ROW,
+  SHEET_TITLE,
+  SUMMARY_TITLE,
+  type CellRow,
+} from "./google.schema";
+
+export { HEADER_ROW, SHEET_TITLE };
+export type { CellRow };
+
 const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
-
-/** Header row; column A is the stable transaction id key. */
-export const HEADER_ROW = [
-  "id",
-  "date",
-  "time",
-  "type",
-  "amount",
-  "category",
-  "payment_method",
-  "note",
-];
-
-/** The single tab we write to inside the spreadsheet. */
-export const SHEET_TITLE = "Transactions";
-
-export type CellRow = (string | number)[];
 
 async function api<T>(
   accessToken: string,
@@ -61,17 +55,30 @@ export async function createSpreadsheet(
 ): Promise<{ spreadsheetId: string; sheetId: number }> {
   const created = await api<{
     spreadsheetId: string;
-    sheets: { properties: { sheetId: number } }[];
+    sheets: { properties: { sheetId: number; title: string } }[];
   }>(accessToken, "", {
     method: "POST",
     body: JSON.stringify({
       properties: { title: "Budget Tracker — Transactions" },
-      sheets: [{ properties: { title: SHEET_TITLE } }],
+      // Two tabs: the raw mirror the app owns, and a Summary tab of live
+      // formulas the user owns (see google.format.ts).
+      sheets: [
+        { properties: { title: SHEET_TITLE } },
+        { properties: { title: SUMMARY_TITLE } },
+      ],
     }),
   });
   const spreadsheetId = created.spreadsheetId;
-  const sheetId = created.sheets[0].properties.sheetId;
+  const byTitle = (title: string) =>
+    created.sheets.find((s) => s.properties.title === title)!.properties
+      .sheetId;
+  const sheetId = byTitle(SHEET_TITLE);
+  const summarySheetId = byTitle(SUMMARY_TITLE);
+
   await writeRow(accessToken, spreadsheetId, 1, HEADER_ROW);
+  // One-time styling + the Summary tab's live formulas. Applied at creation so
+  // it survives the value-only re-dump.
+  await applyInitialDesign(accessToken, spreadsheetId, sheetId, summarySheetId);
   return { spreadsheetId, sheetId };
 }
 
