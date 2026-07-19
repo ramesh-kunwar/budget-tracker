@@ -2,6 +2,11 @@ import { NotFoundError, ValidationError } from "@/server/lib/errors";
 import { addDays, todayInTimezone } from "@/server/lib/period";
 import { getSettings } from "@/server/features/settings/settings.service";
 import { findCategory } from "@/server/features/categories/category.repository";
+import {
+  syncCreate,
+  syncDelete,
+  syncUpdate,
+} from "@/server/features/google/google.sync";
 import * as repo from "./transaction.repository";
 import type {
   CreateTransactionInput,
@@ -13,6 +18,18 @@ import type {
   TransactionDTO,
   TransactionListPage,
 } from "./transaction.types";
+
+/**
+ * Fire the Google Sheets mirror without blocking the caller's response. The
+ * sync functions already record their own failures; this extra .catch is a
+ * safety net so a rejected promise can never surface as an unhandled rejection
+ * or delay the user's write (see §5 of the system design).
+ */
+function dispatchSync(run: Promise<void>): void {
+  void run.catch((error) => {
+    console.error("[google-sync] dispatch failed", error);
+  });
+}
 
 function toDTO(row: repo.TransactionRow): TransactionDTO {
   return {
@@ -102,11 +119,14 @@ export async function createTransaction(
   input: CreateTransactionInput,
 ): Promise<TransactionDTO> {
   await assertValidCategory(userId, input.categoryId, input.type);
-  const { id } = await repo.insertTransaction(userId, {
+  const { id, replayed } = await repo.insertTransaction(userId, {
     ...input,
     note: input.note || null,
     occurredAt: new Date(input.occurredAt),
   });
+  // Skip sync on offline-replay of an already-saved create — it was already
+  // mirrored the first time through.
+  if (!replayed) dispatchSync(syncCreate(userId, id));
   return getTransaction(userId, id);
 }
 
@@ -131,6 +151,7 @@ export async function updateTransaction(
     ...(occurredAt ? { occurredAt: new Date(occurredAt) } : {}),
   });
   if (!updated) throw new NotFoundError("Transaction not found");
+  dispatchSync(syncUpdate(userId, id));
   return getTransaction(userId, id);
 }
 
@@ -140,6 +161,8 @@ export async function deleteTransaction(
 ): Promise<void> {
   const deleted = await repo.softDeleteTransaction(userId, id);
   if (!deleted) throw new NotFoundError("Transaction not found");
+  // A soft-deleted transaction disappears from the backup mirror.
+  dispatchSync(syncDelete(userId, id));
 }
 
 export async function restoreTransaction(
@@ -148,6 +171,8 @@ export async function restoreTransaction(
 ): Promise<TransactionDTO> {
   const restored = await repo.restoreTransaction(userId, id);
   if (!restored) throw new NotFoundError("Transaction not found");
+  // Restore re-adds the row to the mirror (treated like a create).
+  dispatchSync(syncCreate(userId, id));
   return getTransaction(userId, id);
 }
 
