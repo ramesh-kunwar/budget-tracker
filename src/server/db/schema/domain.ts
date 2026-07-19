@@ -3,6 +3,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -19,6 +20,11 @@ export const transactionType = pgEnum("transaction_type", [
 ]);
 export const paymentMethod = pgEnum("payment_method", ["cash", "bank"]);
 export const currency = pgEnum("currency", ["NPR", "USD"]);
+export const googleSyncStatus = pgEnum("google_sync_status", [
+  "active",
+  "error",
+  "revoked",
+]);
 
 export const userSettings = pgTable("user_settings", {
   userId: text("user_id")
@@ -92,3 +98,33 @@ export const transactions = pgTable(
       .where(sql`${t.deletedAt} IS NULL`),
   ],
 );
+
+/**
+ * One row per user who has connected Google Sheets sync. Holds the OAuth
+ * tokens (see §4 of system-design/google-sheets-sync.md), the id of the
+ * spreadsheet we created in the user's Drive, and a map from transaction id
+ * to its row number in that sheet (used for surgical update/delete).
+ */
+export const googleSyncConnections = pgTable("google_sync_connections", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  googleAccountEmail: text("google_account_email").notNull(),
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token").notNull(),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", {
+    withTimezone: true,
+  }).notNull(),
+  spreadsheetId: text("spreadsheet_id"),
+  // { [transactionId]: rowNumber } — 1-based row of the tx in the sheet.
+  sheetRowMap: jsonb("sheet_row_map")
+    .$type<Record<string, number>>()
+    .notNull()
+    .default({}),
+  status: googleSyncStatus("status").notNull().default("active"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
